@@ -31,6 +31,7 @@ flowchart LR
   SYS -->|SMS / WhatsApp| MSG[Termii · Twilio · WhatsApp Business]
   SYS -->|SSO| IDP[Google Workspace · Microsoft Entra]
   SYS -->|clock-in devices| BIO[Biometric terminals]
+  SYS <-->|SSO, events, journals| AHR[AdhereHR<br/>HR, payroll, procurement, inventory]
   SYS -->|backups & anchors| WORM[(Off-site WORM storage)]
 ```
 

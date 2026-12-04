@@ -206,7 +206,9 @@ Port AccrualPlus `06-golden-scenarios.md` and add school scenarios, each as an a
 
 ---
 
-## 6. HR, STAFF & TEACHERS — PORTED FROM ADHEREHR
+## 6. HR, STAFF & TEACHERS — PROVIDED BY ADHEREHR (integrated, ADR-0024)
+
+> **2026-12-04:** these capabilities are delivered by the **live AdhereHR product, integrated** (SSO, signed events, a service API, and journals posted into the Sileatii ledger), not rewritten in Django. The table below is the capability map. Contract: `docs/integrations/ADHEREHR_INTEGRATION.md`.
 
 | Module | Scope (school-adapted) | AdhereHR source |
 |---|---|---|
@@ -391,8 +393,9 @@ GL, posting functions, periods, FX, school chart of accounts, fees/AR, Nigerian 
 **Phase 3 — School core**
 Setup, calendar and holidays, admissions/SIS, ID cards, student attendance, timetable.
 
-**Phase 4 — HR** (port AdhereHR)
+**Phase 4 — HR via AdhereHR integration** (ADR-0024)
 Employees, roles, GPS attendance, leave, payroll + GL posting, loans/claims, documents, hiring, onboarding with vetting gate, offboarding, errands, tasks/meetings, performance.
+Instead of porting: provision an AdhereHR org per tenant, set up SSO, consume AdhereHR events (staff projection, vetting gate, leave → substitution, payroll/AP/petty-cash journals → ledger), and build the teacher links in Sileatii (subjects, classes, workload, lesson observations).
 
 **Phase 5 — Boarding, day transport & security**
 Hostels, roll call, exeat, visitors, tuck shop, gate, emergency mode, transport.

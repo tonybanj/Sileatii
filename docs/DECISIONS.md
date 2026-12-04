@@ -29,6 +29,7 @@ Where a decision is inherited from AccrualPlus or AdhereHR, the source is cited.
 | 0020 | Authorisation: RBAC + relationship-based rules (django-rules) | Proposed |
 | 0021 | Vendors, procurement and inventory adopted from AdhereHR | Accepted (owner, 2026-12-04) |
 | 0022 | Four-way messaging: SMS, WhatsApp, email, then phone call | Accepted (owner, 2026-12-04) |
+| 0024 | Adopt full AdhereHR by integration, not porting | Accepted (owner, 2026-12-04); supersedes the porting approach in ADR-0021 |
 | 0023 | One code service for gate passes, pickup and reunification (AdhereHR gate-pass pattern) | Accepted (owner, 2026-12-04); port pending |
 
 ---
@@ -305,3 +306,27 @@ Details: `docs/prompts/PARENT_PORTAL_PROMPT.md` §4.
 - never issued to a restricted guardian.
 
 A QR rendering of the same code is optional for app users.
+
+---
+
+## ADR-0024 — Adopt the full AdhereHR solution by integration, not porting
+**Decision (product owner, 2026-12-04):** "AdhereHR full solution should be adopted as it saves time on HR/Accounting."
+
+**How:** Sileatii **integrates the live AdhereHR product** for staff records, attendance, leave, payroll, hiring, onboarding, offboarding, performance, compliance, vendors, procurement, inventory and petty cash. Sileatii keeps the general ledger, fees, parent payments, all child data, and teacher-specific academic links. The contract is in `docs/integrations/ADHEREHR_INTEGRATION.md`: SSO with Sileatii as the identity provider, signed events, a service API, and summarised journals posted into the Sileatii ledger.
+
+**Why integrate rather than port:**
+- It's far less work, because AdhereHR is already built and tested.
+- One HR product to maintain across 247mobileNG.
+- Improvements reach both products.
+- Child data never leaves Sileatii.
+
+**Rejected alternatives:**
+- **Rewrite AdhereHR modules in Django (the previous plan):** slower, and creates two HR codebases.
+- **Move the ledger into AdhereHR:** AdhereHR has no general ledger, and school money is child-linked.
+
+**Consequences:**
+- Phase 4 becomes "AdhereHR integration".
+- ADR-0021's table-by-table port becomes the *capability map*: what Sileatii expects from AdhereHR's procurement and inventory.
+- AdhereHR must deliver work items W1–W9.
+- Two security domains, with mitigations in §6 of the integration doc.
+- On-prem schools need a dedicated AdhereHR instance alongside, which is consistent with AdhereHR's own deployment model.

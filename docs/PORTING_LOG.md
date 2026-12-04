@@ -36,6 +36,8 @@ Status: **Planned** → In progress → Ported (tests green) → Verified (golde
 
 ## 2. From AdhereHR Cloud
 
+> **Superseded by ADR-0024 (2026-12-04):** AdhereHR is **integrated**, not ported. The rows below now describe the AdhereHR capability each Sileatii feature relies on. Status "Planned" means "integration planned". The integration contract is `docs/integrations/ADHEREHR_INTEGRATION.md`.
+
 | Source (`supabase/migrations`, `functions/src`) | Target app | Tables / logic | Changes for schools | Phase | Status |
 |---|---|---|---|---|---|
 | `0003_employees_org`, `0028_employee_site_class_shift_fields` | `hr_core` | shifts, sites, employees, holidays | site = campus; add TRCN, category, safeguarding flag; holidays move to `calendar` | 4 | Planned |
@@ -62,7 +64,9 @@ Status: **Planned** → In progress → Ported (tests green) → Verified (golde
 | `0013_force_rls` | all | FORCE RLS everywhere | Same | 1 | Planned |
 | `0035_jira_integration` | (optional) `integrations` | Jira connector pattern | Only if a school wants IT ticket sync | Later | Not planned |
 
-## 2a. Vendors, procurement & inventory (adopted from AdhereHR, ADR-0021)
+## 2a. Vendors, procurement & inventory (adopted from AdhereHR, ADR-0021; delivered by integration, ADR-0024)
+
+The "Change" column is now a list of **requirements on AdhereHR or on the integration**: decimal money (W6), journal export (W5), and campus = site mapping.
 
 | AdhereHR source | Sileatii target | Carry over as-is | Change |
 |---|---|---|---|

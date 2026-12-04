@@ -9,9 +9,9 @@
 | Step | Scope | Exit check |
 |---|---|---|
 | **1. Secure core** | Django project skeleton; UBI 9 Containerfile + compose; CI with security scanners; DB roles; signed tenant context; RLS templates; hash-chained audit; outbox; numbering; tenancy middleware; role-specific DB aliases; scoped managers | Context forgery tests, cross-tenant leakage suite (all tenant tables), audit tamper tests, role privilege tests all pass in CI |
-| **2. Identity** | Login (Argon2id), sessions minted by `edu_auth`, TOTP + WebAuthn MFA, step-up, lockout (django-axes-equivalent on our session table), OTP invitations (AdhereHR pattern), password reset, org SSO (OIDC) skeleton | Auth tests, lockout tests, MFA-required paths refuse with LT005 |
+| **2. Identity** | Login (Argon2id), sessions minted by `edu_auth`, **OIDC provider for AdhereHR SSO (ADR-0024)**, TOTP + WebAuthn MFA, step-up, lockout (django-axes-equivalent on our session table), OTP invitations (AdhereHR pattern), password reset, org SSO (OIDC) skeleton | Auth tests, lockout tests, MFA-required paths refuse with LT005 |
 | **3. Access** | Roles and permissions catalogue (`docs/permissions.yaml`), custom roles, relationship-rule framework, generated permission-matrix tests, break-glass | Matrix suite passes (allowed and forbidden) |
-| **4. Super Admin v1** | Separate `admin.` plane: tenant provisioning wizard, plans and feature flags, trial lifecycle (AdhereHR), suspend/grace/reactivate, support grants, platform audit chain, first KPI cards (P01–P04, P08, P09) with ECharts | Provisioning E2E; platform role cannot read tenant tables |
+| **4. Super Admin v1** | Separate `admin.` plane: tenant provisioning wizard (including AdhereHR org provisioning), plans and feature flags, trial lifecycle (AdhereHR), suspend/grace/reactivate, support grants, platform audit chain, first KPI cards (P01–P04, P08, P09) with ECharts | Provisioning E2E; platform role cannot read tenant tables |
 | **5. Ops baseline** | Celery + outbox relay, notifications service (email via SES adapter, SMS adapter interface), structured logging, OpenTelemetry, health endpoints, seed command for "Greenfield Mixed Boarding College", `docs/runbooks/aws-cutover.md` | Outbox at-least-once + idempotency tests; seed runs clean |
 
 ## Step 1 detail
