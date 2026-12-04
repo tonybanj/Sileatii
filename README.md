@@ -8,10 +8,28 @@ It is built on Django 5.2 LTS, Django REST Framework and PostgreSQL 16 (with row
 
 | Phase | State |
 |---|---|
-| **0 — Architecture** | **Documents written, awaiting owner approval** |
-| 1 — Platform foundations (tenancy, identity, audit, Super Admin v1) | Not started |
+| 0 — Architecture | Approved 2026-12-04 |
+| **1 — Platform foundations** | **Step 1 (secure core) built and tested: 204 tests green.** Steps 2–5 next |
 | 2 — Ledger & money (ported from AccrualPlus) | Not started |
 | 3–9 | Not started |
+
+## Run it
+
+Needs PostgreSQL 16 and Python 3.12+ (or use `docker compose up` / `podman compose up`).
+
+```bash
+pip install -r requirements/dev.txt
+cp .env.example .env            # dev values only
+python scripts/bootstrap_db.py  # roles, database, extensions, migrations
+python -m pytest -q             # rebuilds a separate test database each run
+```
+
+What's built so far:
+- **Database:** roles, a signed tenant context, row-level security forced on every table, and a hash-chained audit log (`db/sql/`).
+- **Django:** tenant routing by subdomain and an ORM that fails closed with no tenant.
+- **Kernel:** outbox and document numbering.
+- **Containers:** a Red Hat UBI 9 image, plus a compose file that works with Docker or Podman.
+- **CI:** tests, lint, Django's deploy checklist, Bandit, pip-audit, gitleaks and Trivy.
 
 ## Documents
 
@@ -30,6 +48,9 @@ It is built on Django 5.2 LTS, Django REST Framework and PostgreSQL 16 (with row
 | [docs/PORTING_LOG.md](docs/PORTING_LOG.md) | What is reused from AccrualPlus and AdhereHR, and where it lands |
 | [docs/METRICS_CATALOGUE.md](docs/METRICS_CATALOGUE.md) | Every dashboard metric and infographic, with definitions and permissions |
 | [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md) | Decisions needed from the product owner |
+| [docs/prompts/PARENT_PORTAL_PROMPT.md](docs/prompts/PARENT_PORTAL_PROMPT.md) | Parent Portal & four-way messaging build prompt |
+| [docs/integrations/ADHEREHR_INTEGRATION.md](docs/integrations/ADHEREHR_INTEGRATION.md) | How AdhereHR provides HR, payroll, procurement and inventory |
+| [docs/phases/phase-1-plan.md](docs/phases/phase-1-plan.md) | Phase 1 plan and progress |
 
 ## Reference implementations
 - `tonybanj/AccrualPlus`: ledger, tenancy, audit and Nigerian payments designs (parked, Phase 0 + 1 tested).

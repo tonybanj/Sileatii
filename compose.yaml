@@ -1,0 +1,47 @@
+# Dev stack. Works with `docker compose` (dev workspace, CI) and `podman compose` (RHEL).
+# Production on RHEL uses the same image under rootless Podman Quadlets (docs/RHEL_HARDENING.md).
+name: sileatii
+
+x-app-env: &app-env
+  DJANGO_SETTINGS_MODULE: config.settings.dev
+  DB_HOST: db
+  DB_PORT: "5432"
+  DB_NAME: sileatii
+  DB_SUPERUSER_DSN: postgresql://postgres:postgres@db:5432/postgres
+  EDU_APP_PASSWORD: dev-app
+  EDU_WORKER_PASSWORD: dev-worker
+  EDU_AUTH_PASSWORD: dev-auth
+  EDU_PROVISIONER_PASSWORD: dev-provisioner
+  EDU_MIGRATOR_PASSWORD: dev-migrator
+  BASE_DOMAIN: sileatii.localhost
+
+services:
+  db:
+    image: docker.io/library/postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: docker.io/library/redis:7
+
+  bootstrap:
+    build: { context: ., dockerfile: Containerfile }
+    environment: *app-env
+    command: ["python", "scripts/bootstrap_db.py"]
+    depends_on: { db: { condition: service_healthy } }
+
+  web:
+    build: { context: ., dockerfile: Containerfile }
+    environment: *app-env
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+    ports: ["8000:8000"]
+    depends_on:
+      bootstrap: { condition: service_completed_successfully }
+
+volumes:
+  pgdata:

@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    env:
+      DB_SUPERUSER_DSN: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/dev.txt
+      - run: pip install -r requirements/dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Migrations are in sync with models
+        run: python manage.py makemigrations --check --dry-run
+      - name: Deploy checklist
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.prod
+          DJANGO_SECRET_KEY: ci-only-${{ github.run_id }}-not-a-real-secret-abcdefghijklmnopqrstuvwxyz
+          EDU_APP_PASSWORD: x
+          EDU_WORKER_PASSWORD: x
+          EDU_AUTH_PASSWORD: x
+          EDU_PROVISIONER_PASSWORD: x
+          EDU_MIGRATOR_PASSWORD: x
+        run: python manage.py check --deploy --fail-level WARNING
+      - name: Tests (context, roles, audit, cross-tenant leakage, Django layers)
+        run: python -m pytest -q
+
+  security:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install bandit pip-audit
+      - name: Bandit (static security analysis)
+        run: bandit -q -r apps config scripts -c pyproject.toml
+      - name: pip-audit (known-vulnerable dependencies)
+        run: pip-audit -r requirements/base.txt
+      - name: gitleaks (secrets in history)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Trivy (filesystem + IaC)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true

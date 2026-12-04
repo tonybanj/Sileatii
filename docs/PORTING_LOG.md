@@ -8,14 +8,14 @@ Status: **Planned** → In progress → Ported (tests green) → Verified (golde
 
 | Source | Target (Django app / SQL) | What carries over | What changes | Phase | Status |
 |---|---|---|---|---|---|
-| `db/roles/00_roles.sql` | `db/roles/00_roles.sql` (edu_*) | Role set, no BYPASSRLS, NOLOGIN writers, per-role timeouts | Prefix `edu_`; add `edu_platform`, `edu_reporting_ro` | 1 | Planned |
-| `db/migrations/*foundation*, *tenant_context*, *row_level_security*` | `apps/tenancy`, `db/sql/ctx.sql` | Signed context functions, RLS policy templates, composite FKs | Called from Django middleware and Celery base task | 1 | Planned |
-| `db/migrations/*audit_log*`, `*audit_link_counterpart*` + `packages/audit-verify` | `apps/audit` + `db/sql/audit.sql` | Per-tenant hash chain, canonical v1, chain heads, WORM anchors | Verifier rewritten in Python; Django `audit.record()` service | 1 | Planned |
-| `*outbox_and_routing*` | `apps/core/outbox` | Outbox table, routing, relay with SKIP LOCKED | Relay is a Celery beat task | 1 | Planned |
+| `db/roles/00_roles.sql` | `db/roles/00_roles.sql` (edu_*) | Role set, no BYPASSRLS, NOLOGIN writers, per-role timeouts | Prefix `edu_`; add `edu_platform`, `edu_reporting_ro` | 1 | **Ported (tests green, 2026-12-04)** |
+| `db/migrations/*foundation*, *tenant_context*, *row_level_security*` | `apps/tenancy`, `db/sql/ctx.sql` | Signed context functions, RLS policy templates, composite FKs | Called from Django middleware and Celery base task | 1 | **Ported (tests green, 2026-12-04)** |
+| `db/migrations/*audit_log*`, `*audit_link_counterpart*` + `packages/audit-verify` | `apps/audit` + `db/sql/audit.sql` | Per-tenant hash chain, canonical v1, chain heads, WORM anchors | Verifier rewritten in Python; Django `audit.record()` service | 1 | **Ported (tests green, 2026-12-04)** |
+| `*outbox_and_routing*` | `apps/core/outbox` | Outbox table, routing, relay with SKIP LOCKED | Relay is a Celery beat task | 1 | **Ported (tests green, 2026-12-04)** |
 | `*identity*`, `*auth_and_grants*`, `*security_tables_no_runtime_read*` | `apps/identity`, `apps/access` | Session minting role, security tables unreadable at runtime, API keys hashed | Django auth backend over these tables; django-otp + WebAuthn | 1 | Planned |
 | `*data_exports*` | `apps/files/exports` | Export job model, watermarking, audit | School-specific export types | 1 | Planned |
-| `docs/architecture/01-tenancy.md` §7 (25 vectors) | `docs/THREAT_MODEL.md` §2 + leakage suite | Vectors and probes | Probe generator in pytest | 1 | Planned |
-| `apps/api/test/leakage`, `test/matrix` | `tests/leakage`, `tests/matrix` | Test approach: auto-generated per table / per permission | pytest parametrisation | 1 | Planned |
+| `docs/architecture/01-tenancy.md` §7 (25 vectors) | `docs/THREAT_MODEL.md` §2 + leakage suite | Vectors and probes | Probe generator in pytest | 1 | **Ported (tests green, 2026-12-04)** |
+| `apps/api/test/leakage`, `test/matrix` | `tests/leakage`, `tests/matrix` | Test approach: auto-generated per table / per permission | pytest parametrisation | 1 | **Ported (tests green, 2026-12-04)** |
 | `phase-1/schema/ledger.sql` + tests | `db/sql/ledger.sql`, `apps/finance_ledger` | `post_entry` 11 checks, LG001–LG010, immutability guard, reversal at original rate, gap-free numbering, period balances, `check_balances` | Python service wrappers; errors → exceptions | 2 | Planned |
 | `phase-1/01-chart-of-accounts.md` + `db/reference/coa/NG.2026.1.json` (58 accounts, **draft**) | `apps/finance_ledger/fixtures/coa_NG_school.json` | NG base chart | **Add school accounts** (MASTER_PROMPT §5.2); accountant sign-off required | 2 | Planned |
 | `phase-1/02-periods-and-close.md` | `apps/finance_ledger` | Soft/hard locks, override with reason, year-end close | School fiscal year presets | 2 | Planned |
@@ -33,6 +33,17 @@ Status: **Planned** → In progress → Ported (tests green) → Verified (golde
 - `CREATE ROLE` and the required extensions must be verified on the real managed PostgreSQL.
 - RPO/RTO need a drill.
 - There's no penetration test yet.
+
+### Step 1 port notes (2026-12-04)
+- **Roles:** the AccrualPlus set, renamed `edu_*`. `edu_platform` and `edu_reporting_ro` added. The firm-link concept (accounting firms acting for clients) is dropped; the school equivalent is the support grant (Phase 1 Step 4).
+- **Signed context:** same HMAC design (settings + backend PID + transaction start). Functions live in schema `ctx`, owned by `edu_security`.
+  - `enter_tenant` checks active membership of any kind (staff, parent, student, alumni) and tenant status `trial`/`active`/`grace`.
+  - `enter_system` is limited to `edu_worker`/`edu_provisioner` and requires a reason.
+  - Setting tenant variables without a signature is rejected as forged (LT002), not ignored.
+- **Audit:** same per-tenant chain and canonical v1, without the `acting_firm_id`/`entity_id` fields. A tenant can append only to its own chain; the platform chain is deferred to Step 4.
+  - Added `audit.verify_chain()` inside the database.
+  - **The independent (non-database) verifier is still to do:** Python, Step 5.
+- **Tests:** 204 pytest cases against real PostgreSQL 16, covering context forgery and refusals, role privileges, audit tamper detection, 9 tenant tables × 2 roles × 5 probes plus positive controls, completeness checks, and the Django layers. Mutation-checked by hand: an open policy, a writer-role grant, and RLS not forced are each caught.
 
 ## 2. From AdhereHR Cloud
 

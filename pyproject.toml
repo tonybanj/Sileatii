@@ -1,0 +1,29 @@
+[project]
+name = "sileatii"
+version = "0.1.0"
+description = "Multi-tenant school management & intelligence platform (247mobileNG)"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["leakage: cross-tenant isolation probes"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "S", "UP", "DJ"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S608"]
+"scripts/**" = ["S608"]
+# Models mirror tables created in SQL (db/sql); nullability is decided there.
+"apps/*/models.py" = ["DJ001", "DJ008"]
+
+[tool.bandit]
+# dev.py holds throwaway passwords for the local/CI database only; prod reads secrets from the vault.
+exclude_dirs = ["tests", "config/settings/dev.py"]
