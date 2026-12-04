@@ -9,8 +9,8 @@ It is built on Django 5.2 LTS, Django REST Framework and PostgreSQL 16 (with row
 | Phase | State |
 |---|---|
 | 0 — Architecture | Approved 2026-12-04 |
-| **1 — Platform foundations** | **Step 1 (secure core) built and tested: 204 tests green.** Steps 2–5 next |
-| 2 — Ledger & money (ported from AccrualPlus) | Not started |
+| **1 — Platform foundations** | Step 1 (secure core) done. Steps 2–5 (login/MFA, roles, Super Admin, ops) to follow |
+| **2 — Ledger & money** | **Step 1 (ledger engine) done: ported from AccrualPlus, 347 tests green.** Next: fees and invoicing |
 | 3–9 | Not started |
 
 ## Run it
@@ -51,6 +51,7 @@ What's built so far:
 | [docs/prompts/PARENT_PORTAL_PROMPT.md](docs/prompts/PARENT_PORTAL_PROMPT.md) | Parent Portal & four-way messaging build prompt |
 | [docs/integrations/ADHEREHR_INTEGRATION.md](docs/integrations/ADHEREHR_INTEGRATION.md) | How AdhereHR provides HR, payroll, procurement and inventory |
 | [docs/phases/phase-1-plan.md](docs/phases/phase-1-plan.md) | Phase 1 plan and progress |
+| [docs/phases/phase-2-plan.md](docs/phases/phase-2-plan.md) | Phase 2 (ledger & money) plan and progress |
 
 ## Reference implementations
 - `tonybanj/AccrualPlus`: ledger, tenancy, audit and Nigerian payments designs (parked, Phase 0 + 1 tested).

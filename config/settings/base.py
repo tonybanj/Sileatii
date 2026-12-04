@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "apps.identity",
     "apps.tenancy",
     "apps.audit",
+    "apps.finance_ledger",
 ]
 
 MIDDLEWARE = [

@@ -8,7 +8,7 @@ requires-python = ">=3.12"
 DJANGO_SETTINGS_MODULE = "config.settings.test"
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
-markers = ["leakage: cross-tenant isolation probes"]
+markers = ["leakage: cross-tenant isolation probes", "ledger: ledger engine scenarios (ordered)"]
 
 [tool.ruff]
 line-length = 120
@@ -19,7 +19,7 @@ select = ["E", "F", "W", "I", "B", "S", "UP", "DJ"]
 ignore = ["S101"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S105", "S106", "S608"]
+"tests/**" = ["S105", "S106", "S608", "E501"]  # tests hold long SQL strings
 "scripts/**" = ["S608"]
 # Models mirror tables created in SQL (db/sql); nullability is decided there.
 "apps/*/models.py" = ["DJ001", "DJ008"]

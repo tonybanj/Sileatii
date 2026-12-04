@@ -16,13 +16,13 @@ Status: **Planned** → In progress → Ported (tests green) → Verified (golde
 | `*data_exports*` | `apps/files/exports` | Export job model, watermarking, audit | School-specific export types | 1 | Planned |
 | `docs/architecture/01-tenancy.md` §7 (25 vectors) | `docs/THREAT_MODEL.md` §2 + leakage suite | Vectors and probes | Probe generator in pytest | 1 | **Ported (tests green, 2026-12-04)** |
 | `apps/api/test/leakage`, `test/matrix` | `tests/leakage`, `tests/matrix` | Test approach: auto-generated per table / per permission | pytest parametrisation | 1 | **Ported (tests green, 2026-12-04)** |
-| `phase-1/schema/ledger.sql` + tests | `db/sql/ledger.sql`, `apps/finance_ledger` | `post_entry` 11 checks, LG001–LG010, immutability guard, reversal at original rate, gap-free numbering, period balances, `check_balances` | Python service wrappers; errors → exceptions | 2 | Planned |
-| `phase-1/01-chart-of-accounts.md` + `db/reference/coa/NG.2026.1.json` (58 accounts, **draft**) | `apps/finance_ledger/fixtures/coa_NG_school.json` | NG base chart | **Add school accounts** (MASTER_PROMPT §5.2); accountant sign-off required | 2 | Planned |
-| `phase-1/02-periods-and-close.md` | `apps/finance_ledger` | Soft/hard locks, override with reason, year-end close | School fiscal year presets | 2 | Planned |
-| `phase-1/03-multi-currency.md`, ADR-0011 | `apps/finance_ledger/fx` | Rate on line, 7-day lookback, rounding account | CBN rate import job | 2 | Planned |
-| ADR-0012 dimensions | `ledger.dimensions` | JSONB validated map | School dimension set preloaded | 2 | Planned |
+| `phase-1/schema/ledger.sql` + tests | `db/sql/ledger.sql`, `apps/finance_ledger` | `post_entry` 11 checks, LG001–LG010, immutability guard, reversal at original rate, gap-free numbering, period balances, `check_balances` | Python service wrappers; errors → exceptions | 2 | **Ported (tests green, 2026-12-04)** |
+| `phase-1/01-chart-of-accounts.md` + `db/reference/coa/NG.2026.1.json` (58 accounts, **draft**) | `apps/finance_ledger/fixtures/coa_NG_school.json` | NG base chart | **Add school accounts** (MASTER_PROMPT §5.2); accountant sign-off required | 2 | **Ported (tests green, 2026-12-04)** |
+| `phase-1/02-periods-and-close.md` | `apps/finance_ledger` | Soft/hard locks, override with reason, year-end close | School fiscal year presets | 2 | **Ported (tests green, 2026-12-04)** |
+| `phase-1/03-multi-currency.md`, ADR-0011 | `apps/finance_ledger/fx` | Rate on line, 7-day lookback, rounding account | CBN rate import job | 2 | **Ported (tests green, 2026-12-04)** |
+| ADR-0012 dimensions | `ledger.dimensions` | JSONB validated map | School dimension set preloaded | 2 | **Ported (tests green, 2026-12-04)** |
 | `phase-1/04-reports.md` | `apps/finance_reports` | TB, P&L, BS, GL, drill-down | I&E naming option for not-for-profit schools | 2 | Planned |
-| `phase-1/06-golden-scenarios.md` | `tests/golden/` | Scenarios as executable tests | + 11 school scenarios | 2 | Planned |
+| `phase-1/06-golden-scenarios.md` | `tests/golden/` | Scenarios as executable tests | + 11 school scenarios | 2 | **Ported (tests green, 2026-12-04)** |
 | `docs/spec/02-nigerian-payments.md` (+ schema) | `apps/payments_ng`, `db/sql/pay.sql` | 8 tables, 9 triggers (t0–t8), unambiguous-only matching, exceptions | Open items = fee invoices + wallet top-ups; virtual account per student | 2 | Planned |
 | `docs/spec/03-analytics-bi.md` | `apps/analytics`, `apps/metrics` | Star schema, governed metrics layer, "not enough data" rule | School facts/metrics (METRICS_CATALOGUE) | 8 | Planned |
 | Build prompt §3.2 (AP), §3.4 (inventory), §3.5 (assets), §3.10 (budgets) | `apps/procurement`, `apps/inventory`, `apps/assets`, `apps/budgets` | Specs, 3-way match, costing (no LIFO under IFRS), depreciation | School scope | 7 | Planned |
@@ -44,6 +44,29 @@ Status: **Planned** → In progress → Ported (tests green) → Verified (golde
   - Added `audit.verify_chain()` inside the database.
   - **The independent (non-database) verifier is still to do:** Python, Step 5.
 - **Tests:** 204 pytest cases against real PostgreSQL 16, covering context forgery and refusals, role privileges, audit tamper detection, 9 tenant tables × 2 roles × 5 probes plus positive controls, completeness checks, and the Django layers. Mutation-checked by hand: an open policy, a writer-role grant, and RLS not forced are each caught.
+
+### Phase 2 Step 1 port notes (2026-12-04)
+- **`ledger.sql`:** ported in full as `db/sql/0006_ledger.sql`, with the same rules, error codes and functions.
+- **Changes:**
+  - `ledger.entities` (linked to a school) replaces `core.entities`.
+  - Journal numbers come from `core.numbering_series` key `ledger.journal:<entity>`.
+  - No firm snapshots.
+  - Currencies are under RLS too: read-only reference data.
+- **Additions:**
+  - `ledger.create_fiscal_year()`.
+  - An account `role_key`, so fees, payments and AdhereHR payroll post by meaning.
+  - A period guard (hard lock reopens only to soft, which AccrualPlus documented but didn't enforce).
+- **Tests:** `ledger_test.sql` (93 assertions, 11 groups) ported line by line to `tests/ledger/test_ledger_scenarios.py`, with the same figures and SQLSTATEs, running as `edu_worker` under RLS. Added 11 service tests and 10 ledger tables × 2 roles × 5 probes in the leakage suite.
+- **Mutation-checked:** the same 8 mutations AccrualPlus used were applied to the ported DDL, and each was caught:
+  1. Single-currency balance check off.
+  2. Immutability guard dropped.
+  3. Worker made a member of the writer role.
+  4. Rate age widened.
+  5. Control-account rule off.
+  6. Entries policy opened.
+  7. Shared rate preferred over the school's own.
+  8. Rounding tolerance widened.
+- **School chart:** `apps/finance_ledger/coa/NG-SCHOOL.2026.1.json`, 93 accounts built on NG.2026.1. **Draft** until the accountant signs off. `setup_books()` refuses a draft template unless explicitly allowed (demo and test books only).
 
 ## 2. From AdhereHR Cloud
 

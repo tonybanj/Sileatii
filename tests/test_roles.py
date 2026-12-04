@@ -33,7 +33,7 @@ def test_writer_roles_cannot_log_in(su):
 def test_runtime_roles_own_nothing(su, role):
     owned = su.execute(
         """SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-            WHERE pg_get_userbyid(c.relowner) = %s AND n.nspname IN ('core','audit','ctx','ctx_private')""",
+            WHERE pg_get_userbyid(c.relowner) = %s AND n.nspname IN ('core','audit','ctx','ctx_private','ledger')""",
         [role],
     ).fetchall()
     assert owned == []
@@ -90,7 +90,7 @@ def test_every_security_definer_function_pins_search_path(su):
     rows = su.execute(
         """SELECT n.nspname || '.' || p.proname
              FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-            WHERE p.prosecdef AND n.nspname IN ('ctx','audit','core')
+            WHERE p.prosecdef AND n.nspname IN ('ctx','audit','core','ledger')
               AND NOT EXISTS (SELECT 1 FROM unnest(coalesce(p.proconfig, '{}')) c WHERE c LIKE 'search_path=%%')"""
     ).fetchall()
     assert rows == []
@@ -100,7 +100,7 @@ def test_no_function_is_executable_by_public(su):
     rows = su.execute(
         """SELECT n.nspname || '.' || p.proname
              FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-            WHERE n.nspname IN ('ctx','audit','core')
+            WHERE n.nspname IN ('ctx','audit','core','ledger')
               AND has_function_privilege('public', p.oid, 'EXECUTE')"""
     ).fetchall()
     assert rows == []

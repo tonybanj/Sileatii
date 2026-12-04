@@ -1,0 +1,679 @@
+{
+  "$comment": "Chart of accounts for a Nigerian school (day, boarding or mixed). Built on AccrualPlus db/reference/coa/NG.2026.1.json. role_key lets sub-ledgers and integrations (fees, payments, AdhereHR payroll and procurement) post by meaning, not by code.",
+  "id": "NG-SCHOOL.2026.1",
+  "country": "NG",
+  "version": "2026.1",
+  "framework": "IFRS_SME",
+  "name": "Nigerian school (day, boarding, mixed)",
+  "sources": [
+    "AccrualPlus NG.2026.1 (draft)",
+    "MASTER_PROMPT §5.2"
+  ],
+  "review": {
+    "status": "draft",
+    "note": "Under review by the product owner's accountant (2026-12-04). Not for a real school's books until signed off."
+  },
+  "dimensions": [
+    {
+      "key": "campus",
+      "name": "Campus"
+    },
+    {
+      "key": "section",
+      "name": "Section"
+    },
+    {
+      "key": "class_level",
+      "name": "Class"
+    },
+    {
+      "key": "department",
+      "name": "Department"
+    },
+    {
+      "key": "fund",
+      "name": "Fund"
+    },
+    {
+      "key": "event",
+      "name": "Event or project"
+    }
+  ],
+  "accounts": [
+    {
+      "code": "1000",
+      "name": "Cash on hand (bursary)",
+      "type": "asset",
+      "subtype": "cash",
+      "role_key": "cash_on_hand",
+      "cash_flow_tag": "cash"
+    },
+    {
+      "code": "1010",
+      "name": "Bank — main collection account",
+      "type": "asset",
+      "subtype": "bank",
+      "role_key": "bank_main",
+      "cash_flow_tag": "cash"
+    },
+    {
+      "code": "1020",
+      "name": "Bank — savings account",
+      "type": "asset",
+      "subtype": "bank",
+      "cash_flow_tag": "cash"
+    },
+    {
+      "code": "1030",
+      "name": "Bank — payroll account",
+      "type": "asset",
+      "subtype": "bank",
+      "role_key": "bank_payroll",
+      "cash_flow_tag": "cash"
+    },
+    {
+      "code": "1050",
+      "name": "Domiciliary account (USD)",
+      "type": "asset",
+      "subtype": "bank",
+      "role_key": "bank_usd",
+      "is_monetary": true,
+      "currency_code": "USD",
+      "cash_flow_tag": "cash"
+    },
+    {
+      "code": "1100",
+      "name": "School fees receivable",
+      "type": "asset",
+      "subtype": "receivable",
+      "role_key": "fees_receivable",
+      "is_control": true
+    },
+    {
+      "code": "1120",
+      "name": "Staff loans and advances",
+      "type": "asset",
+      "subtype": "receivable",
+      "role_key": "staff_loans",
+      "is_control": true
+    },
+    {
+      "code": "1150",
+      "name": "Payment provider clearing",
+      "type": "asset",
+      "subtype": "clearing",
+      "role_key": "payment_clearing"
+    },
+    {
+      "code": "1160",
+      "name": "Undeposited cash and POS takings",
+      "type": "asset",
+      "subtype": "clearing",
+      "role_key": "cash_clearing"
+    },
+    {
+      "code": "1190",
+      "name": "Allowance for doubtful fees",
+      "type": "asset",
+      "subtype": "receivable_contra",
+      "role_key": "bad_debt_allowance"
+    },
+    {
+      "code": "1200",
+      "name": "Inventory — uniforms and books",
+      "type": "asset",
+      "subtype": "inventory",
+      "role_key": "inventory_sales"
+    },
+    {
+      "code": "1210",
+      "name": "Inventory — kitchen provisions",
+      "type": "asset",
+      "subtype": "inventory",
+      "role_key": "inventory_kitchen"
+    },
+    {
+      "code": "1220",
+      "name": "Inventory — tuck shop stock",
+      "type": "asset",
+      "subtype": "inventory",
+      "role_key": "inventory_tuck_shop"
+    },
+    {
+      "code": "1300",
+      "name": "Prepayments",
+      "type": "asset",
+      "subtype": "prepayment"
+    },
+    {
+      "code": "1400",
+      "name": "Input VAT recoverable",
+      "type": "asset",
+      "subtype": "tax",
+      "role_key": "vat_input"
+    },
+    {
+      "code": "1410",
+      "name": "Withholding tax receivable",
+      "type": "asset",
+      "subtype": "tax",
+      "role_key": "wht_receivable"
+    },
+    {
+      "code": "1500",
+      "name": "Land and buildings",
+      "type": "asset",
+      "subtype": "fixed_asset",
+      "cash_flow_tag": "investing"
+    },
+    {
+      "code": "1510",
+      "name": "School buses and vehicles",
+      "type": "asset",
+      "subtype": "fixed_asset",
+      "cash_flow_tag": "investing"
+    },
+    {
+      "code": "1520",
+      "name": "Furniture and equipment",
+      "type": "asset",
+      "subtype": "fixed_asset",
+      "cash_flow_tag": "investing"
+    },
+    {
+      "code": "1530",
+      "name": "ICT and laboratory equipment",
+      "type": "asset",
+      "subtype": "fixed_asset",
+      "cash_flow_tag": "investing"
+    },
+    {
+      "code": "1540",
+      "name": "Generators and plant",
+      "type": "asset",
+      "subtype": "fixed_asset",
+      "cash_flow_tag": "investing"
+    },
+    {
+      "code": "1590",
+      "name": "Accumulated depreciation",
+      "type": "asset",
+      "subtype": "fixed_asset_contra",
+      "role_key": "accumulated_depreciation"
+    },
+    {
+      "code": "1600",
+      "name": "Intangible assets (software)",
+      "type": "asset",
+      "subtype": "intangible"
+    },
+    {
+      "code": "1900",
+      "name": "Other receivables",
+      "type": "asset",
+      "subtype": "other_receivable"
+    },
+    {
+      "code": "1960",
+      "name": "Suspense",
+      "type": "asset",
+      "subtype": "suspense",
+      "system_role": "suspense"
+    },
+    {
+      "code": "2000",
+      "name": "Trade payables (vendors)",
+      "type": "liability",
+      "subtype": "payable",
+      "role_key": "ap_trade",
+      "is_control": true
+    },
+    {
+      "code": "2100",
+      "name": "Accruals",
+      "type": "liability",
+      "subtype": "accrual"
+    },
+    {
+      "code": "2150",
+      "name": "Fees received in advance",
+      "type": "liability",
+      "subtype": "deferred_income",
+      "role_key": "fees_in_advance"
+    },
+    {
+      "code": "2160",
+      "name": "Student wallet deposits (held for students)",
+      "type": "liability",
+      "subtype": "custodial",
+      "role_key": "wallet_liability"
+    },
+    {
+      "code": "2170",
+      "name": "Exam fees payable to exam bodies (WAEC/NECO/JAMB)",
+      "type": "liability",
+      "subtype": "custodial",
+      "role_key": "exam_fees_payable"
+    },
+    {
+      "code": "2180",
+      "name": "PTA levy held for the PTA",
+      "type": "liability",
+      "subtype": "custodial",
+      "role_key": "pta_payable"
+    },
+    {
+      "code": "2190",
+      "name": "Caution deposits refundable",
+      "type": "liability",
+      "subtype": "custodial",
+      "role_key": "caution_deposits"
+    },
+    {
+      "code": "2200",
+      "name": "Output VAT payable",
+      "type": "liability",
+      "subtype": "tax",
+      "role_key": "vat_output"
+    },
+    {
+      "code": "2210",
+      "name": "Withholding tax payable",
+      "type": "liability",
+      "subtype": "tax",
+      "role_key": "wht_payable"
+    },
+    {
+      "code": "2300",
+      "name": "PAYE payable",
+      "type": "liability",
+      "subtype": "payroll",
+      "role_key": "paye_payable"
+    },
+    {
+      "code": "2310",
+      "name": "Pension payable",
+      "type": "liability",
+      "subtype": "payroll",
+      "role_key": "pension_payable"
+    },
+    {
+      "code": "2320",
+      "name": "NHF payable",
+      "type": "liability",
+      "subtype": "payroll",
+      "role_key": "nhf_payable"
+    },
+    {
+      "code": "2330",
+      "name": "NSITF and ITF payable",
+      "type": "liability",
+      "subtype": "payroll",
+      "role_key": "nsitf_itf_payable"
+    },
+    {
+      "code": "2340",
+      "name": "Net salaries payable",
+      "type": "liability",
+      "subtype": "payroll",
+      "role_key": "net_pay_clearing"
+    },
+    {
+      "code": "2400",
+      "name": "Company income tax payable",
+      "type": "liability",
+      "subtype": "tax"
+    },
+    {
+      "code": "2500",
+      "name": "Loans — due within one year",
+      "type": "liability",
+      "subtype": "loan",
+      "cash_flow_tag": "financing"
+    },
+    {
+      "code": "2600",
+      "name": "Loans — due after one year",
+      "type": "liability",
+      "subtype": "loan",
+      "cash_flow_tag": "financing"
+    },
+    {
+      "code": "2900",
+      "name": "Other payables",
+      "type": "liability",
+      "subtype": "other_payable"
+    },
+    {
+      "code": "3000",
+      "name": "Proprietor's capital",
+      "type": "equity",
+      "subtype": "capital",
+      "cash_flow_tag": "financing"
+    },
+    {
+      "code": "3100",
+      "name": "Development fund (restricted)",
+      "type": "equity",
+      "subtype": "restricted_fund",
+      "role_key": "development_fund"
+    },
+    {
+      "code": "3500",
+      "name": "Opening balance equity",
+      "type": "equity",
+      "subtype": "opening_balance_equity",
+      "system_role": "opening_balance_equity"
+    },
+    {
+      "code": "3900",
+      "name": "Accumulated fund (retained earnings)",
+      "type": "equity",
+      "subtype": "retained_earnings",
+      "system_role": "retained_earnings"
+    },
+    {
+      "code": "4000",
+      "name": "Tuition fees",
+      "type": "income",
+      "subtype": "revenue",
+      "role_key": "tuition_income"
+    },
+    {
+      "code": "4010",
+      "name": "Boarding fees",
+      "type": "income",
+      "subtype": "revenue",
+      "role_key": "boarding_income"
+    },
+    {
+      "code": "4020",
+      "name": "Feeding fees",
+      "type": "income",
+      "subtype": "revenue",
+      "role_key": "feeding_income"
+    },
+    {
+      "code": "4030",
+      "name": "Transport (school bus) fees",
+      "type": "income",
+      "subtype": "revenue",
+      "role_key": "transport_income"
+    },
+    {
+      "code": "4040",
+      "name": "Admission and application fees",
+      "type": "income",
+      "subtype": "revenue",
+      "role_key": "admission_income"
+    },
+    {
+      "code": "4050",
+      "name": "ICT, CBT and laboratory fees",
+      "type": "income",
+      "subtype": "revenue",
+      "role_key": "ict_lab_income"
+    },
+    {
+      "code": "4060",
+      "name": "Excursion and activity fees",
+      "type": "income",
+      "subtype": "revenue",
+      "role_key": "activity_income"
+    },
+    {
+      "code": "4070",
+      "name": "Development levy",
+      "type": "income",
+      "subtype": "revenue",
+      "role_key": "development_levy_income"
+    },
+    {
+      "code": "4080",
+      "name": "Sales of uniforms and books",
+      "type": "income",
+      "subtype": "revenue",
+      "role_key": "sales_income"
+    },
+    {
+      "code": "4090",
+      "name": "Tuck shop sales",
+      "type": "income",
+      "subtype": "revenue",
+      "role_key": "tuck_shop_income"
+    },
+    {
+      "code": "4100",
+      "name": "Discounts and scholarships granted",
+      "type": "income",
+      "subtype": "revenue_contra",
+      "role_key": "fee_discounts"
+    },
+    {
+      "code": "4110",
+      "name": "Late payment charges",
+      "type": "income",
+      "subtype": "other_income",
+      "role_key": "late_fees_income"
+    },
+    {
+      "code": "4200",
+      "name": "Donations and grants (unrestricted)",
+      "type": "income",
+      "subtype": "other_income",
+      "role_key": "donations_income"
+    },
+    {
+      "code": "4300",
+      "name": "Other income",
+      "type": "income",
+      "subtype": "other_income"
+    },
+    {
+      "code": "4310",
+      "name": "Interest income",
+      "type": "income",
+      "subtype": "other_income"
+    },
+    {
+      "code": "5000",
+      "name": "Cost of uniforms and books sold",
+      "type": "expense",
+      "subtype": "cost_of_sales",
+      "role_key": "cogs_sales"
+    },
+    {
+      "code": "5010",
+      "name": "Cost of tuck shop sales",
+      "type": "expense",
+      "subtype": "cost_of_sales",
+      "role_key": "cogs_tuck_shop"
+    },
+    {
+      "code": "5100",
+      "name": "Feeding and kitchen provisions",
+      "type": "expense",
+      "subtype": "cost_of_sales",
+      "role_key": "feeding_cost"
+    },
+    {
+      "code": "6000",
+      "name": "Salaries — teaching staff",
+      "type": "expense",
+      "subtype": "staff",
+      "role_key": "salaries_teaching"
+    },
+    {
+      "code": "6005",
+      "name": "Salaries — non-teaching staff",
+      "type": "expense",
+      "subtype": "staff",
+      "role_key": "salaries_non_teaching"
+    },
+    {
+      "code": "6010",
+      "name": "Employer pension contributions",
+      "type": "expense",
+      "subtype": "staff",
+      "role_key": "pension_expense"
+    },
+    {
+      "code": "6020",
+      "name": "NSITF and ITF contributions",
+      "type": "expense",
+      "subtype": "staff",
+      "role_key": "nsitf_itf_expense"
+    },
+    {
+      "code": "6030",
+      "name": "Staff welfare and training (CPD)",
+      "type": "expense",
+      "subtype": "staff"
+    },
+    {
+      "code": "6100",
+      "name": "Teaching materials and laboratory consumables",
+      "type": "expense",
+      "subtype": "overhead"
+    },
+    {
+      "code": "6110",
+      "name": "Examination expenses",
+      "type": "expense",
+      "subtype": "overhead"
+    },
+    {
+      "code": "6120",
+      "name": "Sports, clubs and excursions",
+      "type": "expense",
+      "subtype": "overhead"
+    },
+    {
+      "code": "6200",
+      "name": "Rent and service charge",
+      "type": "expense",
+      "subtype": "overhead"
+    },
+    {
+      "code": "6210",
+      "name": "Electricity and diesel",
+      "type": "expense",
+      "subtype": "overhead"
+    },
+    {
+      "code": "6220",
+      "name": "Water and borehole",
+      "type": "expense",
+      "subtype": "overhead"
+    },
+    {
+      "code": "6230",
+      "name": "Repairs and maintenance",
+      "type": "expense",
+      "subtype": "overhead"
+    },
+    {
+      "code": "6240",
+      "name": "Cleaning and sanitation",
+      "type": "expense",
+      "subtype": "overhead"
+    },
+    {
+      "code": "6250",
+      "name": "Security services",
+      "type": "expense",
+      "subtype": "overhead"
+    },
+    {
+      "code": "6300",
+      "name": "Transport and vehicle running",
+      "type": "expense",
+      "subtype": "overhead"
+    },
+    {
+      "code": "6400",
+      "name": "Professional and statutory fees",
+      "type": "expense",
+      "subtype": "overhead"
+    },
+    {
+      "code": "6410",
+      "name": "Bank and payment gateway charges",
+      "type": "expense",
+      "subtype": "finance_cost",
+      "role_key": "bank_charges"
+    },
+    {
+      "code": "6420",
+      "name": "Interest payable",
+      "type": "expense",
+      "subtype": "finance_cost"
+    },
+    {
+      "code": "6500",
+      "name": "Marketing and admissions",
+      "type": "expense",
+      "subtype": "overhead"
+    },
+    {
+      "code": "6600",
+      "name": "Telephone, internet and data",
+      "type": "expense",
+      "subtype": "overhead"
+    },
+    {
+      "code": "6610",
+      "name": "SMS, WhatsApp and parent communication",
+      "type": "expense",
+      "subtype": "overhead",
+      "role_key": "messaging_cost"
+    },
+    {
+      "code": "6700",
+      "name": "Insurance",
+      "type": "expense",
+      "subtype": "overhead"
+    },
+    {
+      "code": "6800",
+      "name": "Depreciation and amortisation",
+      "type": "expense",
+      "subtype": "depreciation",
+      "role_key": "depreciation"
+    },
+    {
+      "code": "6850",
+      "name": "Fees written off (bad debts)",
+      "type": "expense",
+      "subtype": "overhead",
+      "role_key": "bad_debt_expense"
+    },
+    {
+      "code": "6900",
+      "name": "Other expenses",
+      "type": "expense",
+      "subtype": "overhead"
+    },
+    {
+      "code": "7900",
+      "name": "Unrealised exchange differences",
+      "type": "expense",
+      "subtype": "fx",
+      "system_role": "fx_unrealised"
+    },
+    {
+      "code": "7910",
+      "name": "Realised exchange differences",
+      "type": "expense",
+      "subtype": "fx",
+      "system_role": "fx_realised"
+    },
+    {
+      "code": "7950",
+      "name": "Currency rounding",
+      "type": "expense",
+      "subtype": "rounding",
+      "system_role": "rounding"
+    }
+  ]
+}
