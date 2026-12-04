@@ -2,7 +2,7 @@
 
 Read `docs/MASTER_PROMPT.md` for the full specification. Phase 0 documents live in `docs/`. Do not start a phase until the product owner approves the previous one.
 
-**Current phase:** 0 — Architecture (awaiting approval). No application code yet.
+**Current phase:** 1 — Platform foundations (Phase 0 approved 2026-12-04). Plan: `docs/phases/phase-1-plan.md`.
 
 **Build location:** cloud dev workspace now, AWS later (ADR-0016). Push to GitHub at the end of every working session. Dev uses seed data only.
 
