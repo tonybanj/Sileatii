@@ -27,6 +27,9 @@ Where a decision is inherited from AccrualPlus or AdhereHR, the source is cited.
 | 0018 | Hosting target on AWS (decision deferred, criteria fixed) | Proposed — deferred |
 | 0019 | Field-level encryption with per-tenant envelope keys | Proposed |
 | 0020 | Authorisation: RBAC + relationship-based rules (django-rules) | Proposed |
+| 0021 | Vendors, procurement and inventory adopted from AdhereHR | Accepted (owner, 2026-12-04) |
+| 0022 | Four-way messaging: SMS, WhatsApp, email, then phone call | Accepted (owner, 2026-12-04) |
+| 0023 | One code service for gate passes, pickup and reunification (AdhereHR gate-pass pattern) | Accepted (owner, 2026-12-04); port pending |
 
 ---
 
@@ -252,3 +255,53 @@ RHEL 9 with SELinux **enforcing**, rootless Podman containers managed by systemd
 - **Relationship rules** come from django-rules predicates: teacher↔class/subject, house parent↔hostel, parent↔child (verified link), nurse↔clinic, DSL↔safeguarding cases.
 - **Enforcement points:** DRF permission classes, HTMX view decorators, selectors (querysets pre-filtered) and DB RLS for the tenant boundary.
 - **Testing:** the role × resource × action matrix in `docs/PERMISSIONS.md` is machine-readable (`docs/permissions.yaml`, Phase 1) and generates the allowed/forbidden test suite, as AccrualPlus did with 752 checks.
+
+---
+
+## ADR-0021 — Vendors, procurement and inventory adopted from AdhereHR
+**Decision (product owner, 2026-12-04).** The vendor register, requisitions, RFQs, purchase orders, goods received notes, vendor invoices with 3-way match, supplier scorecard, AI PO review, and the inventory upgrade (per-site stock, weighted-average cost, approved write-offs, transfers, blind counts, serial tracking) are adopted from AdhereHR:
+- `supabase/migrations/0011_procurement.sql`
+- `0036_inventory_procurement_upgrade.sql`
+- `0010_inventory.sql`
+- `functions/src/domains/procurement.ts`, `inventory.ts`
+
+AccrualPlus contributes only what AdhereHR doesn't have: ledger posting, WHT, payment runs and the costing rules.
+
+**What changes in the port** (details in PORTING_LOG §2a):
+1. Money: `numeric(14,2)` and JavaScript `Number()` comparisons become `NUMERIC(20,6)` + currency and `Decimal` (ADR-0005).
+2. The 3-way match keeps AdhereHR's rule: every PO line fully received, and invoice = PO total. Tolerances become configurable per tenant (default ₦0.01 on amount, 0 on quantity) and partial-invoice support is added.
+3. A flagged-match override still needs an authorised role and a reason. In addition, the overrider may not be the person who recorded the invoice (segregation of duties).
+4. Vendor bank account numbers are R-class, encrypted (ADR-0019), with change re-verification.
+5. "Ready for payment" POs create AP bills that post to the ledger through the outbox (ADR-0007/0008).
+6. `org_id` becomes `tenant_id` with signed-context RLS (ADR-0003), replacing the JWT-claim policies.
+7. `site` becomes `campus`.
+
+---
+
+## ADR-0022 — Four-way messaging: SMS, WhatsApp, email, then phone call
+**Decision (product owner, 2026-12-04).** Every school notice can reach a parent four ways: SMS, WhatsApp, email, then a phone call. App push and the in-app inbox are added where the parent has the app.
+- **EMERGENCY and URGENT:** SMS, WhatsApp and email (plus push) go out together, and a phone call follows for anyone not acknowledged (10 min for EMERGENCY, 30 min for URGENT).
+- **IMPORTANT:** the chain runs in order and stops once delivered.
+- **Two-way:** replies on any of the four channels land in one logged thread.
+- **WhatsApp:** uses the WhatsApp Business Platform with pre-approved templates and respects the 24-hour customer-service window.
+- **Providers:** each sits behind one `Channel` interface with failover.
+
+Details: `docs/prompts/PARENT_PORTAL_PROMPT.md` §4.
+
+---
+
+## ADR-0023 — One code service (AdhereHR gate-pass pattern)
+**Decision (product owner, 2026-12-04).** Reunification codes after an emergency, one-time pickup codes and exeat gate passes all use **codes, not QR-only passes**, so they work on basic phones and can be read aloud. They will use **one code service** that ports the gate-pass code pattern AdhereHR is building now.
+
+**Status:** the gate-pass work is not yet in `tonybanj/adherehr-cloud` (checked 2026-12-04: latest migration 0037, no gate-pass code). Port it when it lands.
+
+**Minimum rules until then:**
+- single use;
+- expires;
+- stored hashed;
+- random digits plus a check digit;
+- rate-limited, locking after 5 wrong attempts;
+- verified together with the holder's photo and a staff ID check;
+- never issued to a restricted guardian.
+
+A QR rendering of the same code is optional for app users.

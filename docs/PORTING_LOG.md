@@ -47,8 +47,8 @@ Status: **Planned** → In progress → Ported (tests green) → Verified (golde
 | `0017_errands` | `errands` | errands (departure, ETA, arrival) | Bank runs, ministry visits, market purchases | 4 | Planned |
 | `0008_loans_claims`, `0031_loans_term_interest` | `loans_claims` | loans, loan_deductions, claims | Deductions through payroll; claims post via AP | 4 | Planned |
 | `0009_documents_tax` | `hr_core.documents` | documents, tax_declarations | Vetting docs (police clearance) are R-class encrypted | 4 | Planned |
-| `0010_inventory`, `0036_inventory_procurement_upgrade` | `inventory` | categories, items, issuances, adjustments, stock counts, transfers | Merged with AccrualPlus costing rules; uniforms/books/tuck shop | 7 | Planned |
-| `0011_procurement` | `procurement` | vendors, requisitions, POs, GRNs, vendor_invoices | 3-way match and approvals from AccrualPlus spec | 7 | Planned |
+| `0010_inventory`, `0036_inventory_procurement_upgrade` | `inventory` | **Adopted (ADR-0021)**, see §2a | IFRS costing (no LIFO); uniforms/books/tuck shop | 7 | Planned |
+| `0011_procurement`, `0036` | `procurement` | **Adopted (ADR-0021)**, see §2a | AdhereHR is the primary source; AccrualPlus adds ledger posting, WHT, payment runs | 7 | Planned |
 | `0037_petty_cash` | `banking.petty_cash` | categories, floats, disbursements, replenishments, reconciliations | Posts to ledger | 7 | Planned |
 | `0018_tasks`, `0019_meetings` | `tasks_meetings` | tasks, meetings, meeting_participants | PTA and departmental meetings, minutes | 4 | Planned |
 | `0020_performance_compliance` | `performance` | kpis, performance_reviews, review_scores, compliance_items, employee_compliance_records | Lesson observation forms; TRCN and safeguarding compliance items | 4 | Planned |
@@ -61,3 +61,33 @@ Status: **Planned** → In progress → Ported (tests green) → Verified (golde
 | `0015_trial_reminders`, `0016_billing` + `plans.ts` (module gating by plan) | `billing_saas`, `platform_admin` | Trial lifecycle, plan gates, Paystack billing | Per-student-per-term pricing; Monnify/OPay adapters | 1 | Planned |
 | `0013_force_rls` | all | FORCE RLS everywhere | Same | 1 | Planned |
 | `0035_jira_integration` | (optional) `integrations` | Jira connector pattern | Only if a school wants IT ticket sync | Later | Not planned |
+
+## 2a. Vendors, procurement & inventory (adopted from AdhereHR, ADR-0021)
+
+| AdhereHR source | Sileatii target | Carry over as-is | Change |
+|---|---|---|---|
+| `vendors` | `procurement.vendor` | name, contact person, phone, email, address, tax ID (TIN), payment terms, status, soft delete | `bank_account_no` encrypted (R) with change re-verification and Bursar alert; add currency, WHT category, vetting status (for vendors working on campus) |
+| `purchase_requisitions`, `requisition_items` | `procurement.requisition*` | statuses `pending → approved/rejected → converted`; only a pending requisition can be approved or rejected | amounts become `NUMERIC(20,6)` + currency; department becomes the school department plus a **budget check** against `budgets` |
+| `rfqs`, `rfq_items`, `rfq_vendors`, `vendor_quotes` + `createRfq / addVendorQuote / compareRfqQuotes / awardRfq` | `procurement.rfq*` | multi-vendor RFQ, quote comparison (price, lead days, validity), award creates the PO | award above a threshold needs a second approver |
+| `purchase_orders`, `po_items` | `procurement.purchase_order*` | statuses draft → issued → partially_received → received → invoiced → ready_for_payment → closed/cancelled; `match_status` pending/matched/flagged/overridden; `po_number` unique per tenant; delivery site and expected date; line → inventory item | `po_number` from `core.numbering_series`; delivery site becomes campus; issuing restricted to Proprietor/Principal/Bursar (AdhereHR: owner/admin/hr_manager) |
+| `goods_received_notes`, `grn_items` | `procurement.grn*` | received date, receiver, on-time flag, line quantities, link to inventory item (stock in at weighted average) | received at a campus store; storekeeper role |
+| `vendor_invoices` + `runMatch_` | `procurement.vendor_invoice` + `match()` service | **3-way match rule:** each PO line's received quantity equals the ordered quantity, and invoice amount equals PO total → `matched` / `ready_for_payment`, else `flagged` / `invoiced`; re-run when an invoice or GRN changes | Decimal arithmetic; tenant-configurable tolerances; allow several invoices per PO (AdhereHR allows one) behind a setting; duplicate-invoice detection (same vendor + number, or same amount and date) |
+| `overridePoMatch` | `procurement.services.override_match` | only flagged POs; reason required | allowed roles: Bursar/Accountant; **not the invoice recorder**; audited |
+| `reviewPurchaseOrder` (AI) | `ai_assist.procurement_review` | advisory notes stored on the PO; never changes status | logged as an AI suggestion; tenant opt-in |
+| `getSupplierScorecard` | `procurement.selectors.scorecard` | deliveries, on-time %, fill rate | shown on the vendor page and dashboard |
+| (none in AdhereHR) | `procurement → finance_ledger` | — | **New:** a ready-for-payment PO creates an AP bill → posting job (Dr expense/inventory, Cr payables, WHT payable); payment run (NIBSS file) → posting; from AccrualPlus §3.2 |
+| `inventory_*` (0010, 0036) | `inventory` | categories (linked), items, **per-site stock levels**, weighted-average cost, adjustments/write-offs with approval (reasons: damage, theft, expiry, sample, found, correction, other), transfers between sites, blind stock counts, serial tracking, reorder suggestions counting what's on order | site becomes campus store; stock movements post to the ledger (inventory, COGS for uniform/book sales) |
+| `0037_petty_cash` | `banking.petty_cash` | floats, disbursements, replenishment requests, reconciliations | posts to the ledger |
+
+**Port test plan:**
+- Port AdhereHR's procurement tests where they exist, and add golden scenarios:
+  1. Requisition → RFQ → award → PO → partial GRN → final GRN → invoice matched → bill posted → paid.
+  2. Invoice over the PO total, flagged, then override by a different user.
+  3. Duplicate invoice refused.
+  4. Write-off needs approval.
+  5. Campus transfer keeps the cost.
+
+## 2b. Pending ports
+| Item | Source | Status |
+|---|---|---|
+| Gate-pass code pattern (ADR-0023) | AdhereHR, being built now; not in `adherehr-cloud` as of 2026-12-04 (latest migration 0037) | **Waiting for the source**; minimum rules in ADR-0023 apply meanwhile |

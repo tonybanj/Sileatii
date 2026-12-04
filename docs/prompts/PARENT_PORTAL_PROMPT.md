@@ -101,7 +101,7 @@ Success means a parent with a basic Android phone on a weak connection can, in u
 - **Exeat / leave-out:**
   - Request, or approve a school-initiated exeat, with parent OTP.
   - Choose the authorised pickup person (with photo).
-  - Get the QR exit pass and live status ("left the gate 3:42 pm", "returned 6:10 pm").
+  - Get the **gate-pass code** (same code service as reunification and pickup codes; a QR version is optional for parents with the app) and live status ("left the gate 3:42 pm", "returned 6:10 pm").
   - Alerts if the child is overdue.
 - **Visiting days:** book a slot, pre-register visitors (name, ID, vehicle), see a list of prohibited items, and get a visitor QR.
 - **Hostel info:** hostel, room (not bed-mates' names), house parent contact through the portal, laundry schedule, meal menu and special diet confirmation.
@@ -150,10 +150,15 @@ Resumption, closing, mid-term, holidays (federal, state, religious and school), 
 
 | Class | Examples | Channels | Parent can opt out? | Quiet hours |
 |---|---|---|---|---|
-| **EMERGENCY** | Lockdown, evacuation, fire, flood, security threat, school closure today, missing child (own child), serious injury or hospital referral (own child), disease outbreak | **All at once:** push (critical/time-sensitive), SMS, WhatsApp, **voice call (IVR)**, email, in-app banner | **No** | **Ignored** |
-| **URGENT** | Own child absent unexpectedly, sick-bay visit (moderate), exeat overdue, early closure, transport delay > 30 min, bus breakdown | Push + SMS (+ WhatsApp if enabled) | No (channel choice only) | Ignored |
-| **IMPORTANT** | Results published, fee deadline, consent needed, PTA meeting, date changes | Push + email (SMS if no app) | Channel choice | Respected |
-| **ROUTINE** | Homework, newsletters, gallery, events, wallet low balance | Push / in-app / email digest | Yes | Respected |
+| **EMERGENCY** | Lockdown, evacuation, fire, flood, security threat, school closure today, missing child (own child), serious injury or hospital referral (own child), disease outbreak | **Four-way, all at once:** SMS + WhatsApp + email (plus app push and in-app banner), **then a phone call** (IVR) to anyone not acknowledged after 10 min | **No** | **Ignored** |
+| **URGENT** | Own child absent unexpectedly, sick-bay visit (moderate), exeat overdue, early closure, transport delay > 30 min, bus breakdown | **Four-way, all at once:** SMS + WhatsApp + email (plus push), **then a phone call** if not acknowledged after 30 min | No (channel choice only) | Ignored |
+| **IMPORTANT** | Results published, fee deadline, consent needed, PTA meeting, date changes | **Four-way in order:** WhatsApp (or push if app installed) → SMS if not delivered within 15 min → email. No phone call | Channel choice | Respected |
+| **ROUTINE** | Homework, newsletters, gallery, events, wallet low balance | Push / in-app / WhatsApp or email digest | Yes | Respected |
+
+**The four-way chain.** Every school notice can reach a parent four ways: **SMS, WhatsApp, email, then a phone call**.
+- For EMERGENCY and URGENT, the first three go out **together** (with app push), because waiting on one channel costs time. The phone call follows for anyone who hasn't acknowledged.
+- For IMPORTANT, the chain runs **in order**, to save SMS cost, and stops as soon as one channel is delivered or read.
+- Each school can tune the order and timings per class, except that EMERGENCY always uses all four.
 
 The school chooses SMS fallback rules for IMPORTANT and ROUTINE notices to manage SMS cost. EMERGENCY and URGENT always go out regardless of the school's SMS credit balance: the platform allows a **negative SMS balance for emergency traffic** and bills it later.
 
@@ -168,17 +173,30 @@ The school chooses SMS fallback rules for IMPORTANT and ROUTINE notices to manag
    - Push sent within **30 s**.
    - SMS submitted within **2 min**, using **multiple SMS providers with automatic failover** (for example Termii primary, a second provider as backup).
    - WhatsApp within 2 min.
-   - Voice call (IVR text-to-speech in English, plus Yoruba, Hausa or Igbo where recorded) to any parent **not acknowledged after 10 min**, retried twice.
+   - Email within 2 min (Amazon SES, high-priority headers).
+   - **Phone call** (IVR text-to-speech in English, plus Yoruba, Hausa or Igbo where recorded) to any parent **not acknowledged after 10 min**, retried twice. If still unreached, they go on the staff call-down list.
 5. **Acknowledgement:**
-   - Every emergency message has **"I have received this"** (push action, app button, SMS reply keyword such as `OK 4821`, or IVR keypress 1).
+   - Every emergency message has **"I have received this"**, which works on all four channels: SMS reply `OK 4821`, WhatsApp quick-reply button, a one-click link in the email, phone-call keypress 1, or the app button.
    - Optional structured replies: "I am coming to pick up", "I need help", "Call me".
    - Acknowledgement stops further escalation for that parent.
 6. **Live dashboard for the school:** sent, delivered, failed and acknowledged counts by channel and by class. A list of **unreached parents** with a call-down button (staff phone tree), and a timeline of updates.
 7. **Updates & all-clear:** follow-up messages are threaded to the same incident. The **"All clear"** message is mandatory to close an incident.
 8. **Reunification** (after evacuation or lockdown):
-   - The parent receives the pickup point and a **one-time reunification QR**.
-   - Staff scan the QR and the child's ID together, and the system records which child went to which guardian and when.
-   - Only guardians with `can_pickup` (or a parent-issued code) are accepted.
+   - Each authorised guardian receives the pickup point and a **one-time reunification code**: a short code (for example `RU-4829-71`) sent by push, SMS, WhatsApp and the IVR call, so it works on any phone, including basic phones with no app or camera.
+   - **Code pattern:** reuse the **AdhereHR gate-pass code pattern**, which is being built now. When it lands in `tonybanj/adherehr-cloud`, port its code format, generation, hashing, expiry and verification rules, record the port in `docs/PORTING_LOG.md`, and use the **same code service** for reunification codes, one-time pickup codes (§3.6) and exeat gate passes (§3.5). Until then, the minimum rules below apply:
+   - **Code rules:**
+     - One code per guardian per child per incident, single use.
+     - Expires when the incident closes, or after 24 hours.
+     - Stored only as a hash.
+     - 6+ random digits plus a check digit, so a mistyped code is caught.
+     - Entry is rate-limited, and the system locks after 5 wrong attempts at a reunification desk.
+   - **At the desk:**
+     - Staff type in the code, or the guardian reads it out.
+     - The staff app shows the guardian's **photo** and the child's photo and name.
+     - Staff check the guardian's photo ID, then confirm.
+     - The system records which child went to which guardian, when, and the staff member who released them.
+   - **Who is accepted:** only guardians with `can_pickup`, or a person holding a parent-issued one-time pickup code (§3.6), and only after the staff ID check. **Restricted guardians are never issued a reunification code.**
+   - **Lost code:** a parent who lost or never received the code can be released only through a supervised manual check (photo ID matched to the guardian record, plus principal or VP approval). This is logged as an exception.
 9. **Afterwards:** an incident report with timings, delivery stats and acknowledgement rates, kept in the audit chain. A lessons-learned form. Termly **drill reports** for compliance.
 
 ### 4.3 Individual-child alerts (sent to that child's guardians only)
@@ -197,7 +215,13 @@ The school chooses SMS fallback rules for IMPORTANT and ROUTINE notices to manag
 | Fee receipt confirmed | IMPORTANT | |
 
 ### 4.4 Channels & reliability engineering
-- **Channels:** FCM (Android) and APNs (iOS) push with **critical / time-sensitive** interruption levels for EMERGENCY (where the OS allows), SMS (provider adapters with failover), WhatsApp Business API (pre-approved templates), voice/IVR, Amazon SES email, and in-app inbox with a persistent banner.
+- **Channels:**
+  - **SMS:** provider adapters with failover, for example Termii plus a second provider.
+  - **WhatsApp:** WhatsApp Business Platform (Cloud API) through Meta or an approved provider, with pre-approved templates.
+  - **Email:** Amazon SES.
+  - **Phone call:** voice/IVR provider with text-to-speech and keypress capture.
+  - **App:** FCM (Android) and APNs (iOS) push, with **critical / time-sensitive** interruption levels for EMERGENCY where the OS allows, plus the in-app inbox with a persistent banner.
+  - Every provider sits behind one `Channel` interface, so it can be swapped.
 - **Contact health:**
   - The system tracks each parent's reachable channels (app installed, push token valid, last SMS delivered, WhatsApp opt-in, email bounces).
   - A **"Reachability score"** per family is shown to the school, with a **pre-term contact verification drive** ("confirm your number" OTP).
@@ -209,7 +233,44 @@ The school chooses SMS fallback rules for IMPORTANT and ROUTINE notices to manag
   - The school app can send through the device's own SMS as a last resort (staff app, permission-gated).
 - **Load test:** 50 schools sending an emergency in the same minute (a city-wide event) must meet the targets in §4.2.
 
-### 4.5 Preferences
+### 4.5 Four-way two-way messaging (SMS, WhatsApp, email, phone call)
+Parents can **reply and start conversations on whichever channel they use**, and everything lands in **one logged thread** in the portal. Staff answer from the portal, and the reply goes back on the parent's channel.
+
+**WhatsApp**
+- **School WhatsApp number:** each school (tenant) has its own verified WhatsApp Business number and display name, or uses the platform's shared number with the school's name in every template.
+- **Opt-in:** recorded at onboarding (NDPA consent) and changeable in Settings. Parents can text `STOP` to opt out of non-emergency WhatsApp.
+- **Outbound:**
+  - Pre-approved **templates** for notices, reminders, receipts, results-published and emergencies.
+  - Free-form replies only inside WhatsApp's 24-hour customer-service window, as the platform rules require. The system tracks the window per conversation and falls back to a template outside it.
+- **Inbound:**
+  - A parent's WhatsApp message is matched to their verified phone number. It opens or continues a thread with the right department (form tutor, bursary, boarding, front desk), routed by a short menu or keywords.
+  - Messages from unknown numbers go to a front-desk queue, and are never matched to a child automatically.
+- **Self-service menu (WhatsApp assistant):** `1` fee balance, `2` pay fees (secure payment link), `3` latest results, `4` attendance today, `5` report absence, `6` talk to the school, `OK` acknowledge alert.
+  - Answers come from the same selectors and permissions as the portal.
+  - The menu offers a **step-up OTP** before showing results or the fee balance on a new device or number.
+- **Attachments:** parents can send proof-of-payment images and documents. These are virus-scanned and attached to the thread or the bursary exceptions queue.
+- **No RC data in WhatsApp bodies** (same rule as SMS): health or safeguarding updates say *"Please open the app or call the school about Ada"*.
+
+**SMS**
+- Two-way through the provider's inbound number or short code.
+- Replies are threaded the same way, with keywords (`BAL`, `RESULT`, `ABSENT`, `OK`, `STOP`) for parents with basic phones.
+
+**Email**
+- Each thread has a unique reply-to address (`reply+<token>@school-domain`).
+- Inbound email goes through SES receiving with SPF/DKIM/DMARC checks, is stripped of quoted history, and is threaded.
+
+**Phone call**
+- Outbound IVR for alerts, with keypress acknowledgement.
+- Inbound: a school hotline number with IVR menu options for "report absence" and "talk to the front desk", plus voicemail.
+- Calls are logged to the thread with duration and outcome. Voicemail is transcribed (advisory) and the recording is kept per the retention policy.
+
+**Rules for all four channels**
+- Office hours, auto-replies and SLA tracking apply as in §3.8.
+- Every inbound and outbound message, on every channel, is stored and visible to the school's supervisors, with no private channels.
+- Staff never use their personal WhatsApp or phone. The school's number is used through the platform, so conversations stay with the school when staff leave.
+- **Cost controls:** per-school credit wallets for SMS, WhatsApp and calls, with usage dashboards and low-credit alerts. Emergency traffic is never blocked by low credit (§4.1).
+
+### 4.6 Preferences
 Parents choose channels per class (except EMERGENCY and URGENT), language, quiet hours, and digest frequency. They can add up to **3 extra contacts** per family (for example a second parent or a relative) for EMERGENCY only. The school verifies these, and they don't get portal access.
 
 ---
@@ -253,7 +314,7 @@ Parents choose channels per class (except EMERGENCY and URGENT), language, quiet
 
   All are tenant-scoped, relationship-checked and audited; drf-spectacular generates the OpenAPI spec.
 - **Data model additions:**
-  - `notification` (class, template, payload refs, no RC)
+  - `notification` (class, template, payload refs, no RC), `channel_route` (per-school chain order and timings), `inbound_message` (channel, provider id, sender, matched guardian, thread), `whatsapp_window` (conversation, expires_at), `call_log` (direction, duration, keypress, recording ref)
   - `delivery` (channel, provider, status, attempts, timestamps)
   - `acknowledgement`
   - `incident`, `incident_update`, `incident_audience`, `reunification_event`
@@ -283,6 +344,8 @@ Parents choose channels per class (except EMERGENCY and URGENT), language, quiet
 - **No RC data** in any push, SMS, WhatsApp or email body (automated content check on templates and rendered messages).
 - **Payments:** the receipt appears only after a matched webhook. A redirect without a webhook shows "pending". Overpayment and part payment display correctly, with the amounts taken from the ledger.
 - **Quiet hours** respected for ROUTINE and IMPORTANT and ignored for EMERGENCY and URGENT. Opt-out impossible for EMERGENCY.
+- **Four-way chain:** EMERGENCY reaches a parent with only SMS, only WhatsApp or only email, and phones the parent at 10 min if they haven't acknowledged. IMPORTANT stops the chain once one channel is delivered. A parent's reply on SMS, WhatsApp, email or phone lands in the same thread, staff reply from the portal, and the answer returns on the parent's channel. Outside WhatsApp's 24-hour window the system falls back to a template.
+- **Codes:** reunification, pickup and gate-pass codes are single-use, expire, are stored hashed and lock after 5 wrong attempts. A restricted guardian is never issued one.
 - **Low-bandwidth:** dashboard < 150 KB transferred on first load after cache; usable on a 3G profile in Playwright.
 - **Accessibility:** axe checks pass on all parent pages.
 - **Load:** 50 concurrent school emergencies meet the delivery targets on staging.

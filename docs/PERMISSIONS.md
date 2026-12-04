@@ -74,7 +74,8 @@ Permission codes are `module.resource.action` (e.g. `fees.invoice.approve`). Ten
 2. Discounts outside the fee policy need a second approver from a different role.
 3. Amount thresholds (configurable per tenant) escalate approval: e.g. refunds > ₦500,000 need the Proprietor.
 4. A cashier cannot void a receipt after the day's cash-up; voids need Bursar approval with a reason.
-5. Changes to bank details require re-verification (OTP to the staff member's existing phone) and HR approval, and they trigger an alert to the Bursar (a classic payroll-fraud path).
-6. Score changes after publication only via a `score_amendment` approved by HOD + Principal.
-7. Safeguarding records cannot be read by anyone named in the concern (enforced by a policy on involved-parties).
-8. Break-glass access expires after 1 hour, alerts DSL + Principal, and appears in the weekly access review.
+5. **Procurement (from AdhereHR):** only Proprietor, Principal or Bursar can *issue* a PO. Only Bursar or Accountant can override a flagged 3-way match, and never the person who recorded the invoice.
+6. Changes to bank details (staff **and vendors**) require re-verification (OTP to the staff member's existing phone) and HR approval, and they trigger an alert to the Bursar (a classic payroll-fraud path).
+7. Score changes after publication only via a `score_amendment` approved by HOD + Principal.
+8. Safeguarding records cannot be read by anyone named in the concern (enforced by a policy on involved-parties).
+9. Break-glass access expires after 1 hour, alerts DSL + Principal, and appears in the weekly access review.

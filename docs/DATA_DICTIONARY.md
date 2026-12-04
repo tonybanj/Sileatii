@@ -36,6 +36,11 @@ Every column carries one classification. The classification drives encryption, R
 | pay.connections.signing_secret | R | yes (tenant key) | Security table |
 | wallet.wallet_txn.* | C | — | 6 years |
 | hr.staff.bank_account | R | yes | Masked `****1234` in UI |
+| procurement.vendor.bank_account_no | R | yes | Masked; a change needs re-verification and alerts the Bursar (ADR-0021) |
+| procurement.vendor.tax_id | C | — | |
+| codes.code_hash (gate pass / pickup / reunification) | R | hashed | Plain code never stored; expires; single use (ADR-0023) |
+| notifications.inbound_message.body | C | — | Retained with its thread; no RC in outbound bodies |
+| notifications.call_log.recording | C | object encrypted | Retention per school policy (default 1 year) |
 | hr.staff.bvn, nin | R | yes + blind index | |
 | hr.compliance_record.document | R | object encrypted | Police clearance etc. |
 | payroll.payslip.* | R | — | Access: own payslip, HR, payroll officer |
